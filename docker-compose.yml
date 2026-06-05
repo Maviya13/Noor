@@ -1,0 +1,85 @@
+version: "3.9"
+
+# ─────────────────────────────────────────────
+#  Noor — Local Development Infrastructure
+#  Services: PostgreSQL 15 | Redis 7 | Qdrant
+# ─────────────────────────────────────────────
+
+services:
+
+  # ── PostgreSQL 15 ──────────────────────────
+  postgres:
+    image: postgres:15-alpine
+    container_name: noor_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-noor}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-noor_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-noor_db}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-noor} -d ${POSTGRES_DB:-noor_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - noor_net
+
+  # ── Redis 7 ────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: noor_redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+    networks:
+      - noor_net
+
+  # ── Qdrant ─────────────────────────────────
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: noor_qdrant
+    restart: unless-stopped
+    ports:
+      - "6333:6333"   # HTTP REST API
+      - "6334:6334"   # gRPC
+    volumes:
+      - qdrant_data:/qdrant/storage
+    environment:
+      QDRANT__SERVICE__HTTP_PORT: 6333
+      QDRANT__SERVICE__GRPC_PORT: 6334
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:6333/healthz || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    networks:
+      - noor_net
+
+# ── Named Volumes ───────────────────────────
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  qdrant_data:
+    driver: local
+
+# ── Network ─────────────────────────────────
+networks:
+  noor_net:
+    driver: bridge

@@ -1,0 +1,74 @@
+[project]
+name = "noor-backend"
+version = "0.1.0"
+description = "Noor — ML-Powered Investment Research Platform (Month 1)"
+requires-python = ">=3.11"
+dependencies = [
+    # ── API ──────────────────────────────────────────────
+    "fastapi>=0.111.0",
+    "uvicorn[standard]>=0.29.0",
+    "python-multipart>=0.0.9",
+
+    # ── Database ─────────────────────────────────────────
+    "sqlalchemy[asyncio]>=2.0.30",
+    "alembic>=1.13.0",
+    "asyncpg>=0.29.0",
+    "psycopg2-binary>=2.9.9",
+
+    # ── Config ───────────────────────────────────────────
+    "pydantic-settings>=2.2.0",
+    "pydantic[email]>=2.7.0",
+    "python-dotenv>=1.0.0",
+
+    # ── Cache / Queue ─────────────────────────────────────
+    "redis[asyncio]>=5.0.0",
+    "celery[redis]>=5.3.0",
+
+    # ── Data Fetching ─────────────────────────────────────
+    "sec-edgar-downloader>=5.0.0",
+    "httpx>=0.27.0",
+    "beautifulsoup4>=4.12.0",
+    "lxml>=5.2.0",
+
+    # ── ML / RAG ──────────────────────────────────────────
+    "sentence-transformers>=2.7.0",
+    "qdrant-client>=1.9.0",
+    "rank-bm25>=0.2.2",
+    "torch>=2.0.0",
+
+    # ── LLM ───────────────────────────────────────────────
+    "litellm>=1.40.0",
+
+    # ── Rate Limiting ─────────────────────────────────────
+    "slowapi>=0.1.9",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.2.0",
+    "pytest-asyncio>=0.23.0",
+    "pytest-mock>=3.14.0",
+    "aiosqlite>=0.20.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app", "workers"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+]
+
+[tool.uv]
+dev-dependencies = [
+    "pytest>=8.2.0",
+    "pytest-asyncio>=0.23.0",
+    "pytest-mock>=3.14.0",
+    "aiosqlite>=0.20.0",
+]

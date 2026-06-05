@@ -1,0 +1,55 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+.Python
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# uv
+.uv/
+uv.lock
+
+# Environment
+.env
+*.env.local
+.env.*.local
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Logs
+*.log
+logs/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Node
+node_modules/
+.next/
+out/
+.pnpm-store/
+pnpm-lock.yaml
+
+# Temp / downloads
+sec-edgar-filings/
+tmp/
+*.tmp
+
+# Alembic
+# (keep migrations/ tracked, exclude generated pycache)
+
+# Sentence Transformers cache
+~/.cache/torch/
